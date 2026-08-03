@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Website - San Isidro</title>
+    
+    <!-- Fuente Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet CSS (Para el mapa interactivo) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <style>
+        /* --- VARIABLES Y ESTILOS GENERALES --- */
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --whatsapp-color: #25d366;
+            --whatsapp-hover: #1da851;
+            --dark-bg: #0f172a;
+            --light-bg: #f8fafc;
+            --text-main: #334155;
+            --text-heading: #1e293b;
+            --white: #ffffff;
+            --border-radius: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            color: var(--text-main);
+            background-color: var(--light-bg);
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* --- NAVEGACIÓN --- */
+        header {
+            background-color: var(--white);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-color);
+            transition: color 0.3s ease;
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: var(--white);
+            padding: 6rem 2rem;
+            text-align: center;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: #94a3b8;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: var(--white);
+            padding: 0.8rem 2rem;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        /* --- SECCIÓN SOBRE NOSOTROS / DESCRIPCIÓN --- */
+        .about-section {
+            background-color: var(--white);
+            padding: 5rem 2rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .about-container {
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .about-container p {
+            font-size: 1.1rem;
+            color: var(--text-main);
+            margin-bottom: 1.2rem;
+        }
+
+        /* --- SECCIÓN DE SERVICIOS / CARACTERÍSTICAS --- */
+        .features {
+            max-width: 1200px;
+            margin: 4rem auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--white);
+            padding: 2.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            color: var(--text-heading);
+            margin-bottom: 0.8rem;
+        }
+
+        /* --- SECCIÓN GALERÍA --- */
+        .gallery-section {
+            padding: 5rem 2rem;
+            background-color: var(--light-bg);
+        }
+
+        .gallery-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            aspect-ratio: 4/3;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+            display: block;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.08);
+        }
+
+        /* --- SECCIÓN UBICACIÓN Y MAPA --- */
+        .location-section {
+            background-color: var(--white);
+            padding: 4rem 2rem;
+            border-top: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.2rem;
+            color: var(--text-heading);
+            margin-bottom: 2.5rem;
+        }
+
+        .location-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .location-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .info-card {
+            background: var(--light-bg);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .info-card h4 {
+            color: var(--text-heading);
+            font-size: 1.1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        /* Mapa */
+        #map {
+            height: 400px;
+            width: 100%;
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* --- BOTÓN FLOTANTE WHATSAPP --- */
+        .whatsapp-btn {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background-color: var(--whatsapp-color);
+            color: var(--white);
+            padding: 0.8rem 1.4rem;
+            border-radius: 50px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-weight: 600;
+            font-size: 1rem;
+            z-index: 2000;
+            transition: all 0.3s ease;
+        }
+
+        .whatsapp-btn:hover {
+            background-color: var(--whatsapp-hover);
+            transform: scale(1.05);
+            color: var(--white);
+        }
+
+        .whatsapp-icon {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            background-color: var(--dark-bg);
+            color: #94a3b8;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        /* --- RESPONSIVO --- */
+        @media (max-width: 768px) {
+            .location-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            .nav-links {
+                display: none;
+            }
+            .whatsapp-btn span {
+                display: none; /* En celular solo muestra el icono para ahorrar espacio */
+            }
+            .whatsapp-btn {
+                padding: 1rem;
+                border-radius: 50%;
+                bottom: 20px;
+                right: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVEGACIÓN -->
+    <header>
+        <nav class="navbar">
+            <div class="logo">MiEmpresa</div>
+            <ul class="nav-links">
+                <li><a href="#inicio">Inicio</a></li>
+                <li><a href="#nosotros">Nosotros</a></li>
+                <li><a href="#servicios">Servicios</a></li>
+                <li><a href="#galeria">Galería</a></li>
+                <li><a href="#ubicacion">Ubicación</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero" id="inicio">
+        <div class="hero-content">
+            <h1>Bienvenidos a Nuestro Local</h1>
+            <p>Estamos ubicados en el corazón de San Isidro para brindarte la mejor atención y calidad de servicios.</p>
+            <a href="#ubicacion" class="btn">Visítanos Hoy</a>
+        </div>
+    </section>
+
+    <!-- SECCIÓN NOSOTROS / DESCRIPCIÓN -->
+    <section class="about-section" id="nosotros">
+        <div class="about-container">
+            <h2 class="section-title">¿Quiénes Somos?</h2>
+            <p>Somos un equipo apasionado dedicado a brindar soluciones de alta calidad en San Isidro. Nos especializamos en ofrecer la mejor experiencia a nuestros clientes con un trato cercano, profesional y personalizado.</p>
+            <p>Con años de experiencia en el rubro, trabajamos día a día para superar las expectativas de quienes confían en nosotros, garantizando resultados óptimos y una atención de primera línea.</p>
+        </div>
+    </section>
+
+    <!-- SERVICIOS / TARJETAS -->
+    <section class="features" id="servicios">
+        <div class="card">
+            <h3>🚀 Servicio Rápido</h3>
+            <p>Atención personalizada y eficiente adaptada a las necesidades de cada cliente.</p>
+        </div>
+        <div class="card">
+            <h3>📍 Excelente Ubicación</h3>
+            <p>Fácil acceso sobre una de las avenidas más importantes de San Isidro.</p>
+        </div>
+        <div class="card">
+            <h3>⭐ Calidad Garantizada</h3>
+            <p>Nos respaldan años de trayectoria y compromiso con nuestros vecinos.</p>
+        </div>
+    </section>
+
+    <!-- GALERÍA DE FOTOS -->
+    <section class="gallery-section" id="galeria">
+        <div class="container">
+            <h2 class="section-title">Nuestra Galería</h2>
+            <div class="gallery-grid">
+                <!-- Reemplaza los enlaces dentro del 'src' por tus fotos locales (ejemplo: src="img/foto1.jpg") -->
+                <div class="gallery-item">
+                    <img src="https://picsum.photos/600/400?random=1" alt="Foto Galería 1">
+                </div>
+                <div class="gallery-item">
+                    <img src="https://picsum.photos/600/400?random=2" alt="Foto Galería 2">
+                </div>
+                <div class="gallery-item">
+                    <img src="https://picsum.photos/600/400?random=3" alt="Foto Galería 3">
+                </div>
+                <div class="gallery-item">
+                    <img src="https://picsum.photos/600/400?random=4" alt="Foto Galería 4">
+                </div>
+                <div class="gallery-item">
+                    <img src="https://picsum.photos/600/400?random=5" alt="Foto Galería 5">
+                </div>
+                <div class="gallery-item">
+                    <img src="https://picsum.photos/600/400?random=6" alt="Foto Galería 6">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN UBICACIÓN -->
+    <section class="location-section" id="ubicacion">
+        <div class="container">
+            <h2 class="section-title">Dónde Encontrarnos</h2>
+            
+            <div class="location-grid">
+                <!-- Información de dirección -->
+                <div class="location-info">
+                    <div class="info-card">
+                        <h4>Dirección Completa</h4>
+                        <p>Av. Andrés Rolón 717, B1642BIH San Isidro</p>
+                        <p>Provincia de Buenos Aires, Argentina</p>
+                    </div>
+
+                    <div class="info-card">
+                        <h4>Horarios de Atención</h4>
+                        <p>Lunes a Viernes: 09:00 - 18:00 hs</p>
+                        <p>Sábados: 09:00 - 13:00 hs</p>
+                    </div>
+
+                    <div class="info-card">
+                        <h4>Contacto Directo</h4>
+                        <p>📞 Teléfono: +54 11 4000-0000</p>
+                        <p>✉️ Email: contacto@ejemplo.com</p>
+                    </div>
+                </div>
+
+                <!-- Mapa Interactivo -->
+                <div id="map"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; 2026 MiEmpresa San Isidro. Todos los derechos reservados.</p>
+    </footer>
+
+    <!-- BOTÓN DE WHATSAPP FLOTANTE -->
+    <!-- Cambia el 5491100000000 por tu número real (Código de país + área + número) -->
+    <a href="https://wa.me/5491100000000?text=Hola,%20me%20gustaría%20obtener%20más%20información" 
+       class="whatsapp-btn" 
+       target="_blank" 
+       rel="noopener noreferrer"
+       aria-label="Chatear por WhatsApp">
+        <svg class="whatsapp-icon" viewBox="0 0 24 24">
+            <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+        </svg>
+        <span>Chatear por WhatsApp</span>
+    </a>
+
+    <!-- Leaflet JS (Librería para cargar el mapa) -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        // Coordenadas de Av. Andrés Rolón 717, San Isidro
+        const lat = -34.4789;
+        const lng = -58.5285;
+
+        // Inicializar el mapa
+        const map = L.map('map').setView([lat, lng], 16);
+
+        // Añadir capa de mapas abierta (OpenStreetMap)
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        // Añadir un marcador en la ubicación
+        const marker = L.marker([lat, lng]).addTo(map);
+        
+        // Popup con info al hacer clic en el pin
+        marker.bindPopup('<b>Nuestro Local</b><br>Av. Andrés Rolón 717, San Isidro.').openPopup();
+    </script>
+</body>
+</html>
